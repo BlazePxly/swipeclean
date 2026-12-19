@@ -10,6 +10,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -44,3 +46,14 @@ jobs:
           name: SwipeClean-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Publish APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk SwipeClean.apk
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest SwipeClean.apk --clobber
+          else
+            gh release create latest SwipeClean.apk --title "SwipeClean Latest APK" --notes "Tap SwipeClean.apk di bawah untuk download langsung & install di Android."
+          fi
